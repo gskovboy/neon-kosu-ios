@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Koşu — App Store İkon Üreticisi (1024x1024)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { min-height: 100vh; background: #060814; color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; gap: 20px; text-align: center; }
+        h1 { font-size: 22px; font-weight: 900; color: #00f0ff; }
+        p { font-size: 13px; color: rgba(255,255,255,0.72); max-width: 420px; line-height: 1.5; }
+        .preview-box { width: 260px; height: 260px; border-radius: 58px; overflow: hidden; box-shadow: 0 20px 60px rgba(0, 240, 255, 0.35), 0 0 0 2px rgba(255, 255, 255, 0.16); }
+        canvas { display: block; width: 100%; height: 100%; }
+        .btn { padding: 15px 28px; border: none; border-radius: 16px; background: linear-gradient(135deg, #00f0ff, #0072ff, #7b2cff); color: #ffffff; font-size: 15px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; box-shadow: 0 10px 28px rgba(0, 180, 255, 0.4); }
+        .note { font-size: 12px; color: #00ffa3; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <h1>App Store İkonu (1024 × 1024 px)</h1>
+    <p>Xcode <strong>AppIcon</strong> varlığı için şeffaf piksel içermeyen, yüksek kontrastlı 1024×1024 PNG dosyası üretir.</p>
+    <div class="preview-box"><canvas id="icon-canvas" width="1024" height="1024"></canvas></div>
+    <button class="btn" id="btn-download">⬇️ AppIcon_1024x1024.png İndir</button>
+    <div class="note">✓ Apple App Store 1024×1024 standartlarına %100 uyumlu</div>
+    <script>
+        const canvas = document.getElementById("icon-canvas");
+        const ctx = canvas.getContext("2d", { alpha: false });
+        const S = 1024;
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, S);
+        bgGrad.addColorStop(0, "#050716"); bgGrad.addColorStop(0.55, "#150c36"); bgGrad.addColorStop(1, "#2b0d48");
+        ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, S, S);
+        const sunGrad = ctx.createLinearGradient(0, 210, 0, 620);
+        sunGrad.addColorStop(0, "#ffea00"); sunGrad.addColorStop(1, "#ff2e97");
+        ctx.fillStyle = sunGrad; ctx.beginPath(); ctx.arc(S * 0.5, 430, 240, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1a0c38";
+        for (let i = 0; i < 4; i++) ctx.fillRect(250, 445 + i * 48, 524, 12 + i * 4);
+        const roadGrad = ctx.createLinearGradient(0, 540, 0, S);
+        roadGrad.addColorStop(0, "#0b1028"); roadGrad.addColorStop(1, "#050816");
+        ctx.fillStyle = roadGrad; ctx.beginPath(); ctx.moveTo(350, 560); ctx.lineTo(674, 560); ctx.lineTo(940, S); ctx.lineTo(84, S); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 18; ctx.shadowColor = "#00f0ff"; ctx.shadowBlur = 32;
+        ctx.beginPath(); ctx.moveTo(350, 560); ctx.lineTo(84, S); ctx.moveTo(674, 560); ctx.lineTo(940, S); ctx.stroke();
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.35)"; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(458, 560); ctx.lineTo(368, S); ctx.moveTo(566, 560); ctx.lineTo(656, S); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.save(); ctx.translate(S * 0.5, 650);
+        ctx.strokeStyle = "#00ffa3"; ctx.lineWidth = 14; ctx.shadowColor = "rgba(0, 255, 163, 0.85)"; ctx.shadowBlur = 36;
+        ctx.beginPath(); ctx.arc(0, 0, 225, 0, Math.PI * 2); ctx.stroke();
+        const bodyGrad = ctx.createLinearGradient(0, -145, 0, 145);
+        bodyGrad.addColorStop(0, "#00f0ff"); bodyGrad.addColorStop(1, "#0066ff");
+        ctx.fillStyle = bodyGrad; ctx.shadowColor = "rgba(0, 240, 255, 0.9)"; ctx.shadowBlur = 40;
+        ctx.beginPath(); ctx.roundRect(-95, -145, 190, 290, 54); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(-58, -75, 116, 36, 14); ctx.fill();
+        ctx.restore();
+        document.getElementById("btn-download").addEventListener("click", () => {
+            const link = document.createElement("a");
+            link.download = "AppIcon_1024x1024.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    </script>
+</body>
+</html>

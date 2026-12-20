@@ -1,0 +1,11 @@
+{
+  "appId": "com.studyonuz.neonkosu",
+  "appName": "Neon Koşu",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#060814",
+    "preferredContentMode": "mobile",
+    "allowsLinkPreview": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "neon-kosu-ios",
+  "version": "1.6.0",
+  "description": "Neon Koşu — iOS Endless Runner & Campaign Game",
+  "private": true,
+  "scripts": {
+    "sync:ios": "npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/ios": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0",
+    "@capacitor-community/admob": "^6.0.0",
+    "@revenuecat/purchases-capacitor": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
