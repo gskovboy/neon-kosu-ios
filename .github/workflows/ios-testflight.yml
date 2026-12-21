@@ -14,12 +14,21 @@ on:
 
 jobs:
   ios-build-and-release:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Ensure Xcode 26+ is selected
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_XCODE" ]; then
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos || true
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
