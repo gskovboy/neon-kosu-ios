@@ -90,10 +90,27 @@ jobs:
           printf '%s' "$APPLE_CERT_BASE64" | tr -d '\r\n ' | base64 --decode > "$CERT_PATH"
           printf '%s' "$PROVISIONING_PROFILE_BASE64" | tr -d '\r\n ' | base64 --decode > "$PROFILE_PATH"
 
+          # Re-wrap OpenSSL 3 PKCS12 (PBES2/AES256) into macOS Keychain-compatible PKCS12 (3DES/SHA1)
+          OSSL3="$(brew --prefix openssl@3 2>/dev/null)/bin/openssl"
+          if [ ! -x "$OSSL3" ]; then OSSL3="$(command -v openssl)"; fi
+          IMPORT_CERT="$CERT_PATH"
+          if "$OSSL3" pkcs12 -in "$CERT_PATH" -passin env:APPLE_CERT_PASSWORD -nodes -out "$RUNNER_TEMP/bundle.pem" 2>/dev/null; then
+            echo "P12 password verified via OpenSSL; converting to macOS Keychain-compatible PKCS12..."
+            if "$OSSL3" pkcs12 -export -legacy -in "$RUNNER_TEMP/bundle.pem" -out "$RUNNER_TEMP/distribution_compat.p12" -passout env:APPLE_CERT_PASSWORD 2>/dev/null; then
+              IMPORT_CERT="$RUNNER_TEMP/distribution_compat.p12"
+            elif /usr/bin/openssl pkcs12 -export -in "$RUNNER_TEMP/bundle.pem" -out "$RUNNER_TEMP/distribution_compat.p12" -passout env:APPLE_CERT_PASSWORD 2>/dev/null; then
+              IMPORT_CERT="$RUNNER_TEMP/distribution_compat.p12"
+            fi
+            rm -f "$RUNNER_TEMP/bundle.pem"
+          else
+            echo "::error::APPLE_CERT_PASSWORD did not unlock APPLE_CERT_BASE64 (OpenSSL pkcs12 failed). Please verify APPLE_CERT_PASSWORD matches the password used when exporting distribution.p12."
+            exit 1
+          fi
+
           security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
-          security import "$CERT_PATH" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security import "$IMPORT_CERT" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
           security list-keychain -d user -s "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
 
