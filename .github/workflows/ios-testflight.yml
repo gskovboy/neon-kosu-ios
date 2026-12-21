@@ -14,7 +14,7 @@ on:
 
 jobs:
   ios-build-and-release:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
 
     steps:
@@ -23,9 +23,14 @@ jobs:
 
       - name: Ensure Xcode 26+ is selected
         run: |
+          echo "Available Xcode installations:"
+          ls -d /Applications/Xcode*.app || true
           LATEST_XCODE=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1 || true)
           if [ -n "$LATEST_XCODE" ]; then
+            echo "Selecting $LATEST_XCODE"
             sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          else
+            echo "::warning::No Xcode 26+ bundle found on runner"
           fi
           xcodebuild -version
           xcodebuild -showsdks | grep iphoneos || true
