@@ -1160,12 +1160,13 @@
                     }
                     for (let i = bossOrbs.length - 1; i >= 0; i--) { const orb = bossOrbs[i]; orb.z -= speed * dt; if (orb.z < -4) { bossOrbs.splice(i, 1); continue; } if (Math.abs(orb.z - 2.2) < 1.6 && Math.abs(orb.lane - player.x) < 0.62) { bossOrbs.splice(i, 1); playerBolts.push({ x: player.x, y: player.y + 0.7, z: 3.0 }); sfx.bossHit(); addPopup(L("⚡ PLAZMA ATIŞI!", "⚡ PLASMA SHOT!"), "#00f0ff"); } }
                     for (let i = playerBolts.length - 1; i >= 0; i--) {
-                        const b = playerBolts[i]; b.z += 72 * dt;
+                        const b = playerBolts[i]; b.z += 95 * dt;
                         if (boss && boss.active) {
                             b.x += (boss.x - b.x) * Math.min(1, dt * 10);
-                            if (b.z >= 25) {
-                                playerBolts.splice(i, 1); boss.hp--; boss.hitFlash = 0.25; shakeTime = 0.2; spawnBurst(boss.x, 2.2, "#ffea00", 16); updateBossHUD();
-                                if (boss.hp <= 0) { boss.active = false; bossOrbs = []; obstacles = []; saveData.stats.bossesDefeated = (saveData.stats.bossesDefeated || 0) + 1; bossHpWrap.classList.remove("active"); sfx.overdrive(); spawnBurst(boss.x, 2.2, "#ff2e97", 36); grantRunCoins(10); addPopup(L("💥 MEGA DRONE İMHA! (+10 ALTIN)", "💥 MEGA DRONE DESTROYED! (+10 COINS)"), "#00ffa3"); for (let k = 0; k < 6; k++) coins.push({ lane: 0, x: 0, y: 0.55, z: 32 + k * 6 }); portal = { z: 90, active: true }; }
+                            b.y += (4.3 - b.y) * Math.min(1, dt * 6);
+                            if (b.z >= 46) {
+                                playerBolts.splice(i, 1); boss.hp--; boss.hitFlash = 0.25; shakeTime = 0.2; spawnBurst(boss.x, 4.3, "#ffea00", 16); updateBossHUD();
+                                if (boss.hp <= 0) { boss.active = false; bossOrbs = []; obstacles = []; saveData.stats.bossesDefeated = (saveData.stats.bossesDefeated || 0) + 1; bossHpWrap.classList.remove("active"); sfx.overdrive(); spawnBurst(boss.x, 4.3, "#ff2e97", 36); grantRunCoins(10); addPopup(L("💥 MEGA DRONE İMHA! (+10 ALTIN)", "💥 MEGA DRONE DESTROYED! (+10 COINS)"), "#00ffa3"); for (let k = 0; k < 6; k++) coins.push({ lane: 0, x: 0, y: 0.55, z: 32 + k * 6 }); portal = { z: 90, active: true }; }
                             }
                         } else if (b.z > 90) playerBolts.splice(i, 1);
                     }
@@ -1221,11 +1222,11 @@
                 ctx.strokeStyle = biome.gridColor; ctx.lineWidth = 1.6; for (let z = -(worldZ % 6); z < 195; z += 6) { if (z < -5.5) continue; const pL = project(-1.55, z, 0), pR = project(1.55, z, 0); ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke(); }
                 ctx.strokeStyle = "rgba(255, 255, 255, 0.30)"; ctx.lineWidth = 2.4; for (const divX of [-0.52, 0.52]) { const f = { x: viewW * 0.5 + divX * farScale, y: horizonY }, n = project(divX, -5.5, 0); ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(n.x, n.y); ctx.stroke(); }
                 ctx.strokeStyle = overdriveTimer > 0 ? "#ffea00" : (turboTimer > 0 ? "#00ffa3" : biome.edgeColor); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(farL.x, farL.y); ctx.lineTo(nearL.x, nearL.y); ctx.moveTo(farR.x, farR.y); ctx.lineTo(nearR.x, nearR.y); ctx.stroke();
+                if (boss && boss.active) drawBossFloor();
                 const drawList = [];
-                for (const o of obstacles) drawList.push({ kind: "obs", z: o.z, obj: o }); for (const r of ramps) drawList.push({ kind: "ramp", z: r.z, obj: r }); for (const sp of speedPads) drawList.push({ kind: "pad", z: sp.z, obj: sp }); for (const c of coins) drawList.push({ kind: "coin", z: c.z, obj: c }); for (const g of trackGems) drawList.push({ kind: "gem", z: g.z, obj: g }); for (const mb of mysteryBoxes) drawList.push({ kind: "box", z: mb.z, obj: mb }); for (const p of powerups) drawList.push({ kind: "pu", z: p.z, obj: p }); for (const orb of bossOrbs) drawList.push({ kind: "orb", z: orb.z, obj: orb }); if (portal && portal.active) drawList.push({ kind: "portal", z: portal.z, obj: portal });
+                for (const o of obstacles) drawList.push({ kind: "obs", z: o.z, obj: o }); for (const r of ramps) drawList.push({ kind: "ramp", z: r.z, obj: r }); for (const sp of speedPads) drawList.push({ kind: "pad", z: sp.z, obj: sp }); for (const c of coins) drawList.push({ kind: "coin", z: c.z, obj: c }); for (const g of trackGems) drawList.push({ kind: "gem", z: g.z, obj: g }); for (const mb of mysteryBoxes) drawList.push({ kind: "box", z: mb.z, obj: mb }); for (const p of powerups) drawList.push({ kind: "pu", z: p.z, obj: p }); for (const orb of bossOrbs) drawList.push({ kind: "orb", z: orb.z, obj: orb }); if (portal && portal.active) drawList.push({ kind: "portal", z: portal.z, obj: portal }); if (boss && boss.active) drawList.push({ kind: "boss", z: 48, obj: boss });
                 drawList.sort((a, b) => b.z - a.z);
-                for (const item of drawList) { if (item.kind === "obs") drawObstacle(item.obj); else if (item.kind === "ramp") drawRamp(item.obj); else if (item.kind === "pad") drawSpeedPad(item.obj); else if (item.kind === "coin") drawCoin(item.obj); else if (item.kind === "gem") drawTrackGem(item.obj); else if (item.kind === "box") drawMysteryBox(item.obj); else if (item.kind === "pu") drawPowerup(item.obj); else if (item.kind === "orb") drawBossOrb(item.obj); else if (item.kind === "portal") drawPortal(item.obj); }
-                if (boss && boss.active) drawBoss();
+                for (const item of drawList) { if (item.kind === "obs") drawObstacle(item.obj); else if (item.kind === "ramp") drawRamp(item.obj); else if (item.kind === "pad") drawSpeedPad(item.obj); else if (item.kind === "coin") drawCoin(item.obj); else if (item.kind === "gem") drawTrackGem(item.obj); else if (item.kind === "box") drawMysteryBox(item.obj); else if (item.kind === "pu") drawPowerup(item.obj); else if (item.kind === "orb") drawBossOrb(item.obj); else if (item.kind === "portal") drawPortal(item.obj); else if (item.kind === "boss") drawBoss(); }
                 drawPlayerBolts(); drawPlayerTrail(); drawPlayer();
                 for (const pt of particles) { const p = project(pt.x, pt.z, pt.y); ctx.save(); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife); ctx.fillStyle = pt.color; ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, p.scale * 0.08), 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
                 if (gameState === "playing" && !saveData.settings.lowPerf && (turboTimer > 0 || headstartTimer > 0 || overdriveTimer > 0)) drawWarpSpeedLines();
@@ -1234,29 +1235,30 @@
             }
             function drawWarpSpeedLines() { const cx = viewW * 0.5, cy = viewH * 0.36, t = performance.now() * 0.012; ctx.save(); ctx.strokeStyle = overdriveTimer > 0 ? "rgba(255, 196, 0, 0.42)" : "rgba(0, 240, 255, 0.36)"; ctx.lineWidth = 2; for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2 + (t % 0.45), rI = viewW * (0.36 + ((i * 19 + t * 20) % 25) * 0.008), rO = rI + viewW * 0.28; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * rI, cy + Math.sin(a) * rI * 1.4); ctx.lineTo(cx + Math.cos(a) * rO, cy + Math.sin(a) * rO * 1.4); ctx.stroke(); } ctx.restore(); }
             function drawObstacle(o) {
-                const p = project(o.x, o.z, 0), w = p.scale * 0.94; ctx.save();
+                const p = project(o.x, o.z, 0), w = p.scale * 0.90; ctx.save();
                 if (o.z > 96) ctx.globalAlpha = Math.max(0.18, Math.min(1, (118 - o.z) / 22));
                 // Lane floor warning glow so player spots incoming lane threats early
                 if (o.z > 1.5 && o.z < 92) {
                     const gF = project(o.x, Math.max(0.4, o.z - 3.2), 0.01), gB = project(o.x, o.z + 2.2, 0.01);
-                    const hwF = gF.scale * 0.47, hwB = gB.scale * 0.47;
+                    const hwF = gF.scale * 0.46, hwB = gB.scale * 0.46;
                     ctx.fillStyle = o.type === "low" ? "rgba(255, 171, 0, 0.28)" : (o.type === "overhead" ? "rgba(0, 229, 255, 0.26)" : "rgba(255, 23, 68, 0.28)");
                     ctx.beginPath(); ctx.moveTo(gF.x - hwF, gF.y); ctx.lineTo(gF.x + hwF, gF.y); ctx.lineTo(gB.x + hwB, gB.y); ctx.lineTo(gB.x - hwB, gB.y); ctx.closePath(); ctx.fill();
                 }
                 if (o.type === "drone") {
-                    // Ground target ring showing drone's exact lane position
-                    ctx.strokeStyle = "rgba(255, 23, 68, 0.85)"; ctx.lineWidth = Math.max(1.5, p.scale * 0.05);
-                    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.scale * 0.42, p.scale * 0.14, 0, 0, Math.PI * 2); ctx.stroke();
-                    const dp = project(o.x, o.z, 0.72 + Math.sin(performance.now() * 0.012 + o.z) * 0.14), dw = dp.scale * 1.04, dh = dp.scale * 0.56;
-                    const dGrad = ctx.createLinearGradient(dp.x, dp.y - dh * 0.6, dp.x, dp.y + dh * 0.6);
+                    // Compact ground target ring showing drone's exact lane position
+                    ctx.strokeStyle = "rgba(255, 23, 68, 0.85)"; ctx.lineWidth = Math.max(1.5, p.scale * 0.045);
+                    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.scale * 0.34, p.scale * 0.11, 0, 0, Math.PI * 2); ctx.stroke();
+                    // Compact sleek enemy drone so upcoming obstacles behind it remain fully visible
+                    const dp = project(o.x, o.z, 0.56 + Math.sin(performance.now() * 0.012 + o.z) * 0.10), dw = dp.scale * 0.72, dh = dp.scale * 0.40;
+                    const dGrad = ctx.createLinearGradient(dp.x, dp.y - dh * 0.55, dp.x, dp.y + dh * 0.55);
                     dGrad.addColorStop(0, "#ff5252"); dGrad.addColorStop(1, "#880e4f");
-                    ctx.fillStyle = dGrad; ctx.strokeStyle = "#ffea00"; ctx.lineWidth = Math.max(2, dp.scale * 0.06);
-                    ctx.beginPath(); ctx.moveTo(dp.x, dp.y - dh * 0.62); ctx.lineTo(dp.x + dw * 0.56, dp.y); ctx.lineTo(dp.x, dp.y + dh * 0.62); ctx.lineTo(dp.x - dw * 0.56, dp.y); ctx.closePath(); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(3, dh * 0.28), 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = "#ff1744"; ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(1.8, dh * 0.14), 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = dGrad; ctx.strokeStyle = "#ffea00"; ctx.lineWidth = Math.max(1.8, dp.scale * 0.048);
+                    ctx.beginPath(); ctx.moveTo(dp.x, dp.y - dh * 0.56); ctx.lineTo(dp.x + dw * 0.54, dp.y); ctx.lineTo(dp.x, dp.y + dh * 0.56); ctx.lineTo(dp.x - dw * 0.54, dp.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(2.6, dh * 0.25), 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = "#ff1744"; ctx.beginPath(); ctx.arc(dp.x, dp.y, Math.max(1.5, dh * 0.13), 0, Math.PI * 2); ctx.fill();
                 } else if (o.type === "low") {
                     // JUMP HURDLE: 3D Amber/Orange neon barrier with crisp UP arrow (▲)
-                    const h = p.scale * 0.84, pTop = project(o.x, o.z + 1.5, 0.84), wt = pTop.scale * 0.94;
+                    const h = p.scale * 0.78, pTop = project(o.x, o.z + 1.5, 0.78), wt = pTop.scale * 0.90;
                     ctx.fillStyle = "#ffd54f";
                     ctx.beginPath(); ctx.moveTo(p.x - w / 2, p.y - h); ctx.lineTo(pTop.x - wt / 2, pTop.y); ctx.lineTo(pTop.x + wt / 2, pTop.y); ctx.lineTo(p.x + w / 2, p.y - h); ctx.closePath(); ctx.fill();
                     const lGrad = ctx.createLinearGradient(p.x, p.y - h, p.x, p.y);
@@ -1269,8 +1271,8 @@
                         ctx.beginPath(); ctx.moveTo(p.x - aw, cy + ah * 0.55); ctx.lineTo(p.x, cy - ah * 0.55); ctx.lineTo(p.x + aw, cy + ah * 0.55); ctx.stroke();
                     }
                 } else if (o.type === "tall") {
-                    // SOLID WALL MONOLITH: Towering 3D Violet-Magenta wall with crisp X (no pass)
-                    const tw = p.scale * 0.96, h = p.scale * 1.92, pTop = project(o.x, o.z + 1.8, 1.92), wt = pTop.scale * 0.96;
+                    // SOLID WALL MONOLITH: 3D Violet-Magenta wall with crisp X (no pass)
+                    const tw = p.scale * 0.92, h = p.scale * 1.56, pTop = project(o.x, o.z + 1.6, 1.56), wt = pTop.scale * 0.92;
                     ctx.fillStyle = "#b388ff";
                     ctx.beginPath(); ctx.moveTo(p.x - tw / 2, p.y - h); ctx.lineTo(pTop.x - wt / 2, pTop.y); ctx.lineTo(pTop.x + wt / 2, pTop.y); ctx.lineTo(p.x + tw / 2, p.y - h); ctx.closePath(); ctx.fill();
                     const tGrad = ctx.createLinearGradient(p.x, p.y - h, p.x, p.y);
@@ -1284,13 +1286,13 @@
                     }
                 } else if (o.type === "overhead") {
                     // SLIDE GATE: Bright glowing Cyan steel pillars + high Red Laser beam + DOWN arrow (▼)
-                    const ow = p.scale * 1.04, pillarH = p.scale * 1.86, barH = p.scale * 0.70, legW = Math.max(3, ow * 0.14);
+                    const ow = p.scale * 0.98, pillarH = p.scale * 1.62, barH = p.scale * 0.58, legW = Math.max(3, ow * 0.13);
                     // Glowing cyan legs (highly visible against dark road!)
                     ctx.fillStyle = "#1e3a6e"; ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = Math.max(1.5, p.scale * 0.04);
                     ctx.fillRect(p.x - ow * 0.48, p.y - pillarH, legW, pillarH); ctx.strokeRect(p.x - ow * 0.48, p.y - pillarH, legW, pillarH);
                     ctx.fillRect(p.x + ow * 0.48 - legW, p.y - pillarH, legW, pillarH); ctx.strokeRect(p.x + ow * 0.48 - legW, p.y - pillarH, legW, pillarH);
                     // 3D top cap of laser beam
-                    const pTop = project(o.x, o.z + 1.4, 1.86), wt = pTop.scale * 1.04;
+                    const pTop = project(o.x, o.z + 1.3, 1.62), wt = pTop.scale * 0.98;
                     ctx.fillStyle = "#ff8a80";
                     ctx.beginPath(); ctx.moveTo(p.x - ow / 2, p.y - pillarH); ctx.lineTo(pTop.x - wt / 2, pTop.y); ctx.lineTo(pTop.x + wt / 2, pTop.y); ctx.lineTo(p.x + ow / 2, p.y - pillarH); ctx.closePath(); ctx.fill();
                     // High red laser crossbeam
@@ -1316,7 +1318,8 @@
             function drawPortal(pt) { const pL = project(-1.55, pt.z, 0), pR = project(1.55, pt.z, 0), pC = project(0, pt.z, 0), w = pR.x - pL.x, h = pC.scale * 2.4, sec = SECTORS_CONFIG[currentSectorId - 1], isUnlocked = gameMode !== "campaign" || runCoins >= sec.coinGoal; ctx.save(); const grad = ctx.createLinearGradient(pC.x, pC.y - h, pC.x, pC.y); if (isUnlocked) { grad.addColorStop(0, "rgba(0, 255, 163, 0.72)"); grad.addColorStop(0.5, "rgba(0, 240, 255, 0.35)"); grad.addColorStop(1, "rgba(0, 255, 163, 0.08)"); } else { grad.addColorStop(0, "rgba(255, 23, 68, 0.75)"); grad.addColorStop(0.5, "rgba(255, 82, 82, 0.38)"); grad.addColorStop(1, "rgba(255, 23, 68, 0.1)"); } ctx.fillStyle = grad; ctx.fillRect(pL.x, pC.y - h, w, h); ctx.strokeStyle = isUnlocked ? "#00ffa3" : "#ff1744"; ctx.lineWidth = Math.max(3, pC.scale * 0.14); ctx.strokeRect(pL.x, pC.y - h, w, h); if (pC.scale > 12) { ctx.fillStyle = isUnlocked ? "#ffffff" : "#ffea00"; ctx.font = `900 ${Math.floor(pC.scale * 0.4)}px -apple-system, sans-serif`; ctx.textAlign = "center"; ctx.fillText(isUnlocked ? L("BİTİŞ PORTALI", "FINISH PORTAL") : L(`🔒 KİLİTLİ (${runCoins}/${sec.coinGoal} 🪙)`, `🔒 LOCKED (${runCoins}/${sec.coinGoal} 🪙)`), pC.x, pC.y - h - pC.scale * 0.18); } ctx.restore(); }
             function drawBossOrb(orb) { const p = project(orb.lane, orb.z, 0.75 + Math.sin(performance.now() * 0.012 + orb.z) * 0.15), r = Math.max(6, p.scale * 0.38); ctx.save(); ctx.fillStyle = "rgba(0, 240, 255, 0.35)"; ctx.beginPath(); ctx.arc(p.x, p.y, r * 1.45, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
             function drawPlayerBolts() { for (const b of playerBolts) { const p = project(b.x, b.z, b.y), r = Math.max(4, p.scale * 0.26); ctx.save(); ctx.fillStyle = "#00ffa3"; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } }
-            function drawBoss() { const bossZ = 26, p = project(boss.x, bossZ, 2.1 + Math.sin(performance.now() * 0.006) * 0.22), sz = p.scale * 1.95; ctx.save(); if ((boss.state === "telegraph" || boss.state === "fire") && boss.warningLanes.length) { const isFiring = boss.state === "fire"; for (const lane of boss.warningLanes) { const farL = project(lane - 0.44, bossZ, 0), farR = project(lane + 0.44, bossZ, 0), nearL = project(lane - 0.44, -5.5, 0), nearR = project(lane + 0.44, -5.5, 0); ctx.fillStyle = isFiring ? "rgba(255, 23, 68, 0.72)" : `rgba(255, 82, 82, ${(0.18 + 0.14 * Math.sin(performance.now() * 0.03)).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(farL.x, farL.y); ctx.lineTo(farR.x, farR.y); ctx.lineTo(nearR.x, nearR.y); ctx.lineTo(nearL.x, nearL.y); ctx.closePath(); ctx.fill(); if (isFiring) { const nearC = project(lane, -5.5, 0.2); ctx.strokeStyle = "#ffea00"; ctx.lineWidth = Math.max(3, p.scale * 0.18); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nearC.x, nearC.y); ctx.stroke(); } } } ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : "#181330"; ctx.strokeStyle = boss.hitFlash > 0 ? "#ffea00" : "#ff2e97"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x, p.y - sz * 0.45); ctx.lineTo(p.x + sz * 0.95, p.y - sz * 0.12); ctx.lineTo(p.x + sz * 0.65, p.y + sz * 0.35); ctx.lineTo(p.x, p.y + sz * 0.5); ctx.lineTo(p.x - sz * 0.65, p.y + sz * 0.35); ctx.lineTo(p.x - sz * 0.95, p.y - sz * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = boss.state === "fire" ? "#ffea00" : "#ff1744"; ctx.beginPath(); ctx.arc(p.x, p.y, sz * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(p.x, p.y, sz * 0.1, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+            function drawBossFloor() { if (!((boss.state === "telegraph" || boss.state === "fire") && boss.warningLanes.length)) return; const bossZ = 48, isFiring = boss.state === "fire"; ctx.save(); for (const lane of boss.warningLanes) { const farL = project(lane - 0.44, bossZ, 0), farR = project(lane + 0.44, bossZ, 0), nearL = project(lane - 0.44, -5.5, 0), nearR = project(lane + 0.44, -5.5, 0); ctx.fillStyle = isFiring ? "rgba(255, 23, 68, 0.52)" : `rgba(255, 82, 82, ${(0.16 + 0.12 * Math.sin(performance.now() * 0.03)).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(farL.x, farL.y); ctx.lineTo(farR.x, farR.y); ctx.lineTo(nearR.x, nearR.y); ctx.lineTo(nearL.x, nearL.y); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+            function drawBoss() { const bossZ = 48, p = project(boss.x, bossZ, 4.3 + Math.sin(performance.now() * 0.006) * 0.18), sz = p.scale * 1.12; ctx.save(); if (boss.state === "fire" && boss.warningLanes.length) { for (const lane of boss.warningLanes) { const nearC = project(lane, -5.5, 0.2); ctx.strokeStyle = "#ffea00"; ctx.lineWidth = Math.max(3, p.scale * 0.16); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nearC.x, nearC.y); ctx.stroke(); } } ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : "#181330"; ctx.strokeStyle = boss.hitFlash > 0 ? "#ffea00" : "#ff2e97"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(p.x, p.y - sz * 0.42); ctx.lineTo(p.x + sz * 0.88, p.y - sz * 0.10); ctx.lineTo(p.x + sz * 0.58, p.y + sz * 0.32); ctx.lineTo(p.x, p.y + sz * 0.44); ctx.lineTo(p.x - sz * 0.58, p.y + sz * 0.32); ctx.lineTo(p.x - sz * 0.88, p.y - sz * 0.10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = boss.state === "fire" ? "#ffea00" : "#ff1744"; ctx.beginPath(); ctx.arc(p.x, p.y, sz * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(p.x, p.y, sz * 0.09, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
             function drawPlayerTrail() { if (playerTrail.length < 2) return; const skin = getActiveSkin(), trailColor = overdriveTimer > 0 ? "#ff6d00" : (headstartTimer > 0 || turboTimer > 0 ? "#00ffa3" : skin.primary); for (let i = 1; i < playerTrail.length; i++) { const prev = playerTrail[i - 1], curr = playerTrail[i]; if (prev.z < -2.4 || curr.z < -2.4) continue; const p1 = project(prev.x, prev.z, prev.y), p2 = project(curr.x, curr.z, curr.y); ctx.save(); ctx.strokeStyle = trailColor; ctx.globalAlpha = Math.max(0, curr.life / curr.maxLife) * 0.65; ctx.lineWidth = Math.max(2, p2.scale * 0.24 * (curr.life / curr.maxLife)); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); ctx.restore(); } }
             function drawPlayer() {
                 const skin = getActiveSkin(), isSliding = player.slideTimer > 0, nowMs = performance.now(), runBob = (gameState === "playing" && player.y <= 0.02 && !isSliding) ? Math.abs(Math.sin(worldZ * 0.45)) * 0.12 : 0;
@@ -1331,7 +1334,7 @@
                 if (!saveData.settings.lowPerf) { ctx.shadowColor = overdriveTimer > 0 ? "rgba(255,109,0,0.95)" : (headstartTimer > 0 ? "rgba(0,255,163,0.9)" : skin.glow); ctx.shadowBlur = overdriveTimer > 0 ? 26 : 18; }
                 ctx.fillStyle = grad;
                 if (skin.id === "phantom") { ctx.beginPath(); ctx.arc(0, -bodyH * 0.15, bodyW * 0.5, Math.PI, 0); ctx.lineTo(bodyW * 0.5, bodyH * 0.45); const wave = Math.sin(nowMs * 0.015) * bodyH * 0.08; ctx.quadraticCurveTo(bodyW * 0.25, bodyH * 0.3 + wave, 0, bodyH * 0.48); ctx.quadraticCurveTo(-bodyW * 0.25, bodyH * 0.3 - wave, -bodyW * 0.5, bodyH * 0.45); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(-bodyW * 0.17, -bodyH * 0.16, bodyW * 0.1, 0, Math.PI * 2); ctx.arc(bodyW * 0.17, -bodyH * 0.16, bodyW * 0.1, 0, Math.PI * 2); ctx.fill(); }
-                else if (skin.id === "drone") { const wf = Math.sin(nowMs * 0.018) * bodyH * 0.07; ctx.beginPath(); ctx.moveTo(0, -bodyH * 0.48); ctx.lineTo(bodyW * 0.52, -bodyH * 0.1); ctx.lineTo(bodyW * 0.9, -bodyH * 0.05 + wf); ctx.lineTo(bodyW * 0.45, bodyH * 0.25); ctx.lineTo(0, bodyH * 0.46); ctx.lineTo(-bodyW * 0.45, bodyH * 0.25); ctx.lineTo(-bodyW * 0.9, -bodyH * 0.05 + wf); ctx.lineTo(-bodyW * 0.52, -bodyH * 0.1); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#101828"; ctx.beginPath(); ctx.arc(0, -bodyH * 0.04, bodyW * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(0, -bodyH * 0.04, bodyW * 0.12, 0, Math.PI * 2); ctx.fill(); }
+                else if (skin.id === "drone") { const wf = Math.sin(nowMs * 0.018) * bodyH * 0.06; ctx.beginPath(); ctx.moveTo(0, -bodyH * 0.46); ctx.lineTo(bodyW * 0.46, -bodyH * 0.1); ctx.lineTo(bodyW * 0.72, -bodyH * 0.04 + wf); ctx.lineTo(bodyW * 0.42, bodyH * 0.24); ctx.lineTo(0, bodyH * 0.44); ctx.lineTo(-bodyW * 0.42, bodyH * 0.24); ctx.lineTo(-bodyW * 0.72, -bodyH * 0.04 + wf); ctx.lineTo(-bodyW * 0.46, -bodyH * 0.1); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#101828"; ctx.beginPath(); ctx.arc(0, -bodyH * 0.04, bodyW * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#00f0ff"; ctx.beginPath(); ctx.arc(0, -bodyH * 0.04, bodyW * 0.12, 0, Math.PI * 2); ctx.fill(); }
                 else if (skin.id === "plasma") { ctx.beginPath(); ctx.moveTo(0, -bodyH * 0.52); ctx.lineTo(bodyW * 0.56, -bodyH * 0.22); ctx.lineTo(bodyW * 0.42, bodyH * 0.48); ctx.lineTo(-bodyW * 0.42, bodyH * 0.48); ctx.lineTo(-bodyW * 0.56, -bodyH * 0.22); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, -bodyH * 0.06, bodyW * (0.18 + Math.sin(nowMs * 0.015) * 0.04), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#80ffea"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, -bodyH * 0.06, bodyW * 0.65, bodyH * 0.14, nowMs * 0.004, 0, Math.PI * 2); ctx.stroke(); }
                 else { ctx.beginPath(); ctx.roundRect(-bodyW / 2, -bodyH / 2, bodyW, bodyH, bodyW * 0.28); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#ffffff"; ctx.fillRect(-bodyW * 0.28, -bodyH * 0.28, bodyW * 0.56, bodyH * 0.16); }
                 ctx.restore();

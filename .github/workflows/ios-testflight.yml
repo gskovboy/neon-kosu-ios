@@ -256,7 +256,7 @@ jobs:
       (github.event_name != 'pull_request') &&
       (github.event_name != 'workflow_dispatch' || inputs.upload_to_testflight == true)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -275,5 +275,5 @@ jobs:
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
           ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
           TARGET_BUILD_VERSION: ${{ github.run_number }}
-          ASC_WAIT_SECONDS: "480"
+          ASC_WAIT_SECONDS: "780"
         run: python3 scripts/asc_testflight_distribute.py
