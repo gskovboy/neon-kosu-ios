@@ -281,7 +281,19 @@ def sync_app_info(client: ASCClient, app_id: str):
     info_id = app_info["id"]
     print(f"AppInfo: {info_id} (state={app_info.get('attributes', {}).get('appStoreState')})")
 
-    # 1. Categories: Primary GAMES (Action + Arcade)
+    # 1. Categories: Dynamically verify exact GAMES / Action / Arcade IDs from Apple
+    cat_r = client.req("GET", "/appCategories", params={"filter[platforms]": "IOS", "include": "subcategories", "limit": 200})
+    games_id, action_id, arcade_id = "GAMES", "GAMES_ACTION", "GAMES_ARCADE"
+    if cat_r.status_code == 200:
+        cat_json = cat_r.json()
+        for c in cat_json.get("data", []):
+            if c["id"] == "GAMES":
+                games_id = c["id"]
+                subs = [s["id"] for s in c.get("relationships", {}).get("subcategories", {}).get("data", [])]
+                print(f"Games subcategories from API: {subs[:25]}")
+                action_id = next((s for s in subs if "ACTION" in s), action_id)
+                arcade_id = next((s for s in subs if "ARCADE" in s), arcade_id)
+                break
     rc = client.req(
         "PATCH",
         f"/appInfos/{info_id}",
@@ -290,14 +302,14 @@ def sync_app_info(client: ASCClient, app_id: str):
                 "type": "appInfos",
                 "id": info_id,
                 "relationships": {
-                    "primaryCategory": {"data": {"type": "appCategories", "id": "GAMES"}},
-                    "primarySubcategoryOne": {"data": {"type": "appCategories", "id": "GAMES_ACTION"}},
-                    "primarySubcategoryTwo": {"data": {"type": "appCategories", "id": "GAMES_ARCADE"}},
+                    "primaryCategory": {"data": {"type": "appCategories", "id": games_id}},
+                    "primarySubcategoryOne": {"data": {"type": "appCategories", "id": action_id}},
+                    "primarySubcategoryTwo": {"data": {"type": "appCategories", "id": arcade_id}},
                 },
             }
         },
     )
-    print(f"Set Categories (Games > Action, Arcade) -> {rc.status_code} {fmt_err(rc) if rc.status_code >= 300 else 'OK'}")
+    print(f"Set Categories ({games_id} > {action_id}, {arcade_id}) -> {rc.status_code} {fmt_err(rc) if rc.status_code >= 300 else 'OK'}")
 
     # 2. AppInfo localizations (TR + existing EN / en-US / en-GB)
     rl = client.req("GET", f"/appInfos/{info_id}/appInfoLocalizations", params={"limit": 50})
@@ -337,9 +349,8 @@ def sync_app_info(client: ASCClient, app_id: str):
         ar = ra.json()["data"]
         ar_id = ar["id"]
         cur_attrs = ar.get("attributes", {})
-        print(f"Current ageRatingDeclaration ({ar_id}) keys: {sorted(cur_attrs.keys())}")
+        print(f"Current ageRatingDeclaration ({ar_id}): {json.dumps(cur_attrs)}")
         patch_attrs = {}
-        # Standard 4+ settings for every known field present in this API version
         none_fields = {
             "alcoholTobaccoOrDrugUseOrReferences",
             "contests",
@@ -365,6 +376,10 @@ def sync_app_info(client: ASCClient, app_id: str):
             "parentalControls",
             "ageAssurance",
             "advertising",
+            "socialMedia",
+            "sharedLocation",
+            "socialMediaAgeRestricted",
+            "datingAndRelationships",
         }
         for k in cur_attrs:
             if k in none_fields:
