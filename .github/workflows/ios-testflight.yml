@@ -16,6 +16,8 @@ jobs:
   ios-build-and-release:
     runs-on: macos-15
     timeout-minutes: 45
+    outputs:
+      can_distribute: ${{ steps.signing.outputs.can_sign == 'true' && steps.signing.outputs.can_upload == 'true' }}
 
     steps:
       - name: Checkout repository
@@ -245,3 +247,33 @@ jobs:
         run: |
           security delete-keychain "$RUNNER_TEMP/build.keychain-db" 2>/dev/null || true
           rm -rf "$HOME/.private_keys" "$HOME/.appstoreconnect/private_keys" "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/appstore.mobileprovision" 2>/dev/null || true
+
+  auto-distribute-testflight:
+    name: Auto-Distribute Build to External TestFlight Group
+    needs: ios-build-and-release
+    if: >-
+      needs.ios-build-and-release.outputs.can_distribute == 'true' &&
+      (github.event_name != 'pull_request') &&
+      (github.event_name != 'workflow_dispatch' || inputs.upload_to_testflight == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install App Store Connect API dependencies
+        run: python3 -m pip install --quiet "PyJWT[crypto]" requests
+
+      - name: Assign build to external TestFlight group & submit for Beta Review
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          TARGET_BUILD_VERSION: ${{ github.run_number }}
+          ASC_WAIT_SECONDS: "480"
+        run: python3 scripts/asc_testflight_distribute.py

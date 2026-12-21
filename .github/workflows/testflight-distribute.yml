@@ -1,0 +1,38 @@
+name: TestFlight Testers & Auto-Distribute
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_version:
+        description: "Specific build number to distribute (leave empty for latest valid build)"
+        required: false
+        default: ""
+      extra_testers_json:
+        description: 'Optional extra testers JSON array: [{"email":"a@b.com","firstName":"Ad","lastName":"Soyad"}]'
+        required: false
+        default: ""
+
+jobs:
+  distribute:
+    name: Sync TestFlight External Group & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python3 -m pip install --quiet "PyJWT[crypto]" requests
+
+      - name: Sync external testers & distribute latest build
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+          TARGET_BUILD_VERSION: ${{ inputs.build_version }}
+          EXTRA_TESTERS_JSON: ${{ inputs.extra_testers_json }}
+        run: python3 scripts/asc_testflight_distribute.py
