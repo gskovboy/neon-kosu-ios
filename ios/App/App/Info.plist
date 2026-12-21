@@ -12,6 +12,11 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>tr</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -28,7 +33,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Bu izin, oyun içi ödüllü reklamların ilgi alanlarınıza daha uygun gösterilmesi ve ücretsiz oyun deneyimini sürdürmemiz için kullanılır.</string>
+	<string>Bu izin ilgi alanlarınıza uygun ödüllü reklamlar sunmak için kullanılır. / Used to deliver relevant rewarded ads and keep the game free.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
