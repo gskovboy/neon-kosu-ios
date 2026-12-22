@@ -52,10 +52,17 @@ def fmt_err(r):
     try:
         errs = r.json().get("errors", [])
         if errs:
-            return "; ".join(f"[{e.get('code')}] {e.get('title')}: {e.get('detail')}" for e in errs)
-        return json.dumps(r.json(), ensure_ascii=False)[:400]
+            parts = []
+            for e in errs:
+                s = f"[{e.get('code')}] {e.get('title')}: {e.get('detail')}"
+                assoc = (e.get("meta") or {}).get("associatedErrors")
+                if assoc:
+                    s += " | ASSOCIATED: " + json.dumps(assoc, ensure_ascii=False)
+                parts.append(s)
+            return "; ".join(parts)
+        return json.dumps(r.json(), ensure_ascii=False)[:600]
     except Exception:
-        return r.text[:400]
+        return r.text[:600]
 
 
 def ensure_free_pricing(client: ASCClient, app_id: str):
