@@ -267,6 +267,36 @@ def main():
         sys.exit(1)
     print(f"Version {TARGET_VERSION}: id={ver['id']}, state={ver['attributes'].get('appStoreState')}")
 
+    # Ensure latest VALID build for TARGET_VERSION is attached to version
+    rb = client.req(
+        "GET",
+        "/builds",
+        params={
+            "filter[app]": app_id,
+            "filter[preReleaseVersion.version]": TARGET_VERSION,
+            "filter[processingState]": "VALID",
+            "sort": "-version",
+            "limit": 5,
+        },
+    )
+    if rb.status_code == 200 and rb.json().get("data"):
+        latest = rb.json()["data"][0]
+        latest_num = latest["attributes"].get("version")
+        latest_id = latest["id"]
+        rc_b = client.req("GET", f"/appStoreVersions/{ver['id']}/build")
+        cur_id = (rc_b.json().get("data") or {}).get("id") if rc_b.status_code == 200 else None
+        if cur_id != latest_id:
+            r_att = client.req(
+                "PATCH",
+                f"/appStoreVersions/{ver['id']}/relationships/build",
+                body={"data": {"type": "builds", "id": latest_id}},
+            )
+            print(f"PATCH attach latest VALID build #{latest_num} ({latest_id}) -> {r_att.status_code} {fmt_err(r_att) if r_att.status_code >= 300 else 'OK'}")
+        else:
+            print(f"Latest VALID build #{latest_num} already attached -> OK")
+    else:
+        print(f"INFO: Could not query VALID builds ({rb.status_code})")
+
     # Ensure Content Rights Declaration (does not use third-party content)
     rcr = client.req(
         "PATCH",
