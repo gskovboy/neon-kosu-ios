@@ -1,0 +1,28 @@
+name: Submit App Store Release (Pricing, Availability & Review)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  submit-release:
+    name: Set Free Pricing, Availability & Submit 1.6.0 for App Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python3 -m pip install --quiet "PyJWT[crypto]" requests
+
+      - name: Set Pricing, Availability & Submit for App Review
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+          ASC_API_KEY_P8_BASE64: ${{ secrets.ASC_API_KEY_P8_BASE64 }}
+        run: python3 scripts/asc_submit_release.py
