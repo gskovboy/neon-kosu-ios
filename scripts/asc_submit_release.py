@@ -116,11 +116,14 @@ def ensure_availability(client: ASCClient, app_id: str):
         avail_id = r.json()["data"]["id"]
         print(f"Existing appAvailabilityV2 (id={avail_id}) -> OK (availableInNewTerritories={r.json()['data'].get('attributes', {}).get('availableInNewTerritories')})")
         # Exclude Mainland China (CHN) to avoid China ICP/ISBN & Nov 2026 compliance submission blocks
-        r_ta = client.req("GET", f"/appAvailabilities/{avail_id}/territoryAvailabilities", params={"limit": 200}, v2=True)
+        r_ta = client.req("GET", f"/appAvailabilities/{avail_id}/territoryAvailabilities", params={"limit": 200, "include": "territory"}, v2=True)
         if r_ta.status_code == 200:
-            for ta in r_ta.json().get("data", []):
+            tas = r_ta.json().get("data", [])
+            found_chn = False
+            for ta in tas:
                 tid = (ta.get("relationships", {}).get("territory", {}).get("data") or {}).get("id")
                 if tid == "CHN":
+                    found_chn = True
                     if ta.get("attributes", {}).get("available") is True:
                         rp = client.req(
                             "PATCH",
@@ -131,6 +134,8 @@ def ensure_availability(client: ASCClient, app_id: str):
                     else:
                         print("Territory CHN already excluded (available=False) -> OK")
                     break
+            if not found_chn:
+                print(f"INFO: Listed {len(tas)} territoryAvailabilities, CHN not found (sample={tas[0] if tas else None})")
         else:
             print(f"WARN: Could not list territoryAvailabilities ({r_ta.status_code}): {fmt_err(r_ta)}")
         return
