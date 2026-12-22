@@ -14,14 +14,10 @@ def capacitor_pods
   pod 'CapacitorApp', :path => '../../node_modules/@capacitor/app'
   pod 'CapacitorHaptics', :path => '../../node_modules/@capacitor/haptics'
   pod 'CapacitorStatusBar', :path => '../../node_modules/@capacitor/status-bar'
-  pod 'CapacitorCommunityAdmob', :path => '../../node_modules/@capacitor-community/admob'
-  pod 'RevenuecatPurchasesCapacitor', :path => '../../node_modules/@revenuecat/purchases-capacitor'
 end
 
 target 'App' do
   capacitor_pods
-  # Pin UMP SDK v2 for @capacitor-community/admob@6.2.0 compatibility (UMP v3 renamed Swift APIs)
-  pod 'GoogleUserMessagingPlatform', '~> 2.7.0'
 end
 
 post_install do |installer|

@@ -113,10 +113,29 @@ def ensure_free_pricing(client: ASCClient, app_id: str):
 def ensure_availability(client: ASCClient, app_id: str):
     r = client.req("GET", f"/apps/{app_id}/appAvailabilityV2", v2=False)
     if r.status_code == 200 and r.json().get("data"):
-        print(f"Existing appAvailabilityV2 -> OK (availableInNewTerritories={r.json()['data'].get('attributes', {}).get('availableInNewTerritories')})")
+        avail_id = r.json()["data"]["id"]
+        print(f"Existing appAvailabilityV2 (id={avail_id}) -> OK (availableInNewTerritories={r.json()['data'].get('attributes', {}).get('availableInNewTerritories')})")
+        # Exclude Mainland China (CHN) to avoid China ICP/ISBN & Nov 2026 compliance submission blocks
+        r_ta = client.req("GET", f"/appAvailabilities/{avail_id}/territoryAvailabilities", params={"limit": 200}, v2=True)
+        if r_ta.status_code == 200:
+            for ta in r_ta.json().get("data", []):
+                tid = (ta.get("relationships", {}).get("territory", {}).get("data") or {}).get("id")
+                if tid == "CHN":
+                    if ta.get("attributes", {}).get("available") is True:
+                        rp = client.req(
+                            "PATCH",
+                            f"/territoryAvailabilities/{ta['id']}",
+                            body={"data": {"type": "territoryAvailabilities", "id": ta["id"], "attributes": {"available": False}}},
+                        )
+                        print(f"PATCH territoryAvailabilities CHN (available=False) -> {rp.status_code} {fmt_err(rp) if rp.status_code >= 300 else 'OK'}")
+                    else:
+                        print("Territory CHN already excluded (available=False) -> OK")
+                    break
+        else:
+            print(f"WARN: Could not list territoryAvailabilities ({r_ta.status_code}): {fmt_err(r_ta)}")
         return
 
-    # Fetch all territories
+    # Fetch all territories (excluding CHN)
     rt = client.req("GET", "/territories", params={"limit": 200})
     if rt.status_code != 200:
         print(f"WARN: Could not list territories ({rt.status_code}): {fmt_err(rt)}")
@@ -130,7 +149,7 @@ def ensure_availability(client: ASCClient, app_id: str):
         included.append({
             "type": "territoryAvailabilities",
             "id": local_id,
-            "attributes": {"available": True, "releaseDate": None, "preOrderEnabled": False},
+            "attributes": {"available": tid != "CHN", "releaseDate": None, "preOrderEnabled": False},
             "relationships": {"territory": {"data": {"type": "territories", "id": tid}}},
         })
     body = {
@@ -145,7 +164,7 @@ def ensure_availability(client: ASCClient, app_id: str):
         "included": included,
     }
     rc = client.req("POST", "/appAvailabilities", body=body, v2=True)
-    print(f"POST /v2/appAvailabilities ({len(terrs)} territories) -> {rc.status_code} {fmt_err(rc) if rc.status_code >= 300 else 'OK'}")
+    print(f"POST /v2/appAvailabilities ({len(terrs)} territories, CHN excluded) -> {rc.status_code} {fmt_err(rc) if rc.status_code >= 300 else 'OK'}")
 
 
 def submit_version_for_review(client: ASCClient, app_id: str, version_id: str):
