@@ -116,11 +116,14 @@ EN_BETA_LOC = {
 }
 
 REVIEW_NOTES = (
-    "Neon Run: Cyber Dash (Neon Koşu: Siber Yarış) is a single-player 3D arcade runner supporting "
-    "both English and Turkish (auto-detected from device language, and switchable anytime in Settings > Language). "
-    "No account or sign-in is required—launch the app and tap Campaign or Endless Mode to play immediately. "
-    "Controls: swipe left/right to change lanes, swipe up to jump, swipe down to slide, and double-tap to activate the hoverboard. "
-    "All game progress is saved locally on the device."
+    "App Review Information (Guideline 2.1 — Neon Run: Cyber Dash / Neon Koşu: Siber Yarış v1.6.0):\n\n"
+    "1. Screen Recording: A physical-device screen recording demonstrating launch, gameplay, campaign, shop, and settings is attached in our App Store Connect reply.\n\n"
+    "2. Purpose & Target Audience: Neon Run: Cyber Dash is a casual, single-player 3D cyberpunk endless runner and 30-sector campaign arcade game for general audiences (ages 4+). It provides quick, offline-capable one-hand reflex entertainment with 30 campaign stages, Mega Drone boss fights, an Endless mode, unlockable runner skins, hoverboards, running trails, and power-up upgrades.\n\n"
+    "3. Setup & Accessing Main Features: No account creation, login, or sample files are required. Launch the app and tap 'Campaign' (30 sectors) or 'Endless' to play immediately. Controls: swipe left/right to switch lanes, swipe up to jump, swipe down to slide, and double-tap to deploy a hoverboard. Access upgrades, skins, hoverboards, trails, and coin-to-gem exchange via the 'Shop' button; claim daily rewards via 'Daily' / 'Wheel'; switch between English and Turkish anytime in Settings.\n\n"
+    "4. External Services / Tools / Platforms: None. The app runs 100% locally on-device using Capacitor (WebView) + HTML5 Canvas + Web Audio API. No backend servers, no analytics, no ad networks, no authentication providers, no payment processors, and no AI services are used. All progress is stored locally in on-device storage.\n\n"
+    "5. Regional Differences: None. The app functions identically across all available regions. It automatically displays English or Turkish based on device language (switchable in-app).\n\n"
+    "6. Regulated Industry / Third-Party Material: Not applicable. All game code, procedural 3D graphics, and synthesized Web Audio sound effects/music are 100% original and self-contained.\n\n"
+    "7. In-App Purchases: None implemented in v1.6.0. The app is 100% free with no ads, no IAPs, and no user tracking; all items are unlocked solely with in-game coins and gems earned through gameplay."
 )
 
 
